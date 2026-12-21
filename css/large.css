@@ -225,3 +225,21 @@ html[data-ui='light'] .of-tog .sw { background: #d9d4ce; }
 html[data-ui='light'] .of-tog.on .sw { background: #2e9c5a; }
 body.ro .of-tog, body.ro .of-stage, body.ro .of-back { display: none; }
 @media (prefers-reduced-motion: reduce) { .of-tog .sw, .of-tog .sw::after { transition: none; } }
+
+/* ===== orders filter chips (js/orderfilter.js) ===== */
+.ochips { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.ochip { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--glass); color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ochip .n { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center;
+  font-size: 13px; font-weight: 700; background: var(--glass-2); color: var(--mute); }
+.ochip.bad .n { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.ochip.warn .n { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+.ochip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ochip.on .n { background: rgba(255, 255, 255, 0.25); color: inherit; }
+html[data-ui='light'] .ochip.on { color: #fff; }
+html[data-ui='light'] .ochip.warn .n { color: #9a6a00; }
+html[data-ui='light'] .ochip.on .n { color: inherit; }
+@media (max-width: 700px) {
+  .ochips { display: grid; grid-template-columns: 1fr 1fr; }
+  .ochip { justify-content: space-between; }
+}

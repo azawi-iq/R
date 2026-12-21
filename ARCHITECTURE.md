@@ -22,6 +22,7 @@ js/                     classic scripts sharing globals — ORDER MATTERS (see i
   logic.js              business rules: order remaining, payment status, timing
   paycopy.js            «نسخ» on each payment: English text for the shipping company (display only)
   badges.js             «بدون دفعة أولى» / «جاهز للشحن» tags, home alert after NOFIRST_DAYS, paid % (display only)
+  orderfilter.js        orders filter chips (الحالية / الكل / المتأخرة / بدون دفعة أولى); the hidden <select> still drives the list
   orderbar.js           order page footer: next stage, undo, switch «ما يحتاج دفعة أولى» (order.noDeposit), edit + delete
   forms.js              modal + forms: order, payment, shipment, factory, carrier
   pickers.js            form controls added after a form opens: factory search sheet, dd/mm/yyyy dates, currency sign

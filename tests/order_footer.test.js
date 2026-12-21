@@ -43,9 +43,20 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  await p.click('[data-act=no-dep]');await p.waitForTimeout(300);await p.click('[data-act=edit-order]');await p.waitForTimeout(250);await p.click('.modal .mf .btn[type=submit]');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>byId('orders','o2').noDeposit===true),'editing the order keeps «ما يحتاج دفعة أولى»');
  // filter «بدون دفعة أولى»: o2 now has the switch on -> only o3 (unpaid, ready) stays
- await p.evaluate(()=>{closeModal(true);go('orders')});await p.waitForTimeout(200);await p.selectOption('#s_orders','nofirst');await p.waitForTimeout(200);
+ await p.evaluate(()=>{closeModal(true);go('orders')});await p.waitForTimeout(200);await p.click('.ochip[data-st=nofirst]');await p.waitForTimeout(200);
  ok(await p.evaluate(()=>{const t=document.querySelector('#list').textContent;return t.includes('ZA 138')&&!t.includes('ZA 137')&&!t.includes('ZA 136')}),'filter «بدون دفعة أولى» lists only orders still waiting for a first payment');
- await p.screenshot({path:OS.tmpdir()+'/of_filter.png'});await p.selectOption('#s_orders','');
+ await p.screenshot({path:OS.tmpdir()+'/of_filter.png'});await p.click('.ochip[data-st=""]');
+ // chips instead of the long dropdown
+ await p.evaluate(()=>go('orders'));await p.waitForTimeout(200);
+ const ch=await p.evaluate(()=>[...document.querySelectorAll('.ochip')].map(b=>b.textContent));const selHidden=await p.evaluate(()=>document.querySelector('#s_orders').hidden);
+ ok(ch.length===4&&ch[0].startsWith('الطلبات الحالية')&&ch[3].startsWith('بدون دفعة أولى')&&selHidden,'4 chips, dropdown hidden: '+ch.join('|'));
+ await p.click('.ochip[data-st=nofirst]');await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>FL.orders.st==='nofirst'&&document.querySelector('.ochip.on').dataset.st==='nofirst'&&document.querySelector('#list').textContent.includes('ZA 138')&&!document.querySelector('#list').textContent.includes('ZA 136')),'chip filters the list');
+ await p.evaluate(()=>document.documentElement.setAttribute('data-ui','light'));await p.screenshot({path:OS.tmpdir()+'/of_chips_light.png'});await p.evaluate(()=>document.documentElement.removeAttribute('data-ui'));
+ await p.click('.ochip[data-st=""]');await p.waitForTimeout(150);
+ await p.evaluate(()=>{FL.orders.st='ready';go('orders')});await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>{const on=document.querySelector('.ochip.on');return on&&on.textContent.includes('جاهزة للشحن')&&document.querySelectorAll('.ochip').length===5}),'filter opened from home shows as extra chip');
+ await p.evaluate(()=>{FL.orders.st=''});
  // delete asks first
  await p.evaluate(()=>{closeModal(true);openOrder('o3')});await p.waitForTimeout(200);await p.click('.of-main [data-act=del-ask]');await p.waitForTimeout(200);
  ok(await p.evaluate(()=>!!byId('orders','o3'))&&(await p.textContent('#layer')).length>0,'delete asks before deleting');

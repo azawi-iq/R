@@ -186,6 +186,7 @@ function render() {
       FL[cur].st = e.target.value;
       $('#list').innerHTML = LISTS[cur]();
     });
+    if (cur === 'orders') mountOrderChips(opts); // js/orderfilter.js
   } else if (cur === 'factories') v.innerHTML = factoriesView();
   else if (cur === 'carriers') v.innerHTML = carriersView();
   else if (cur === 'companies') {
