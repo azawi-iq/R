@@ -555,7 +555,7 @@ function dashboard() {
     .filter(k => k !== zc && zt[k] > 0)
     .map(k => money(r2(zt[k] - (zp[k] || 0)), k))
     .join(' · ');
-  const zhero = `<section class="zhero"><span class="zl">المتبقي للمصانع</span><div class="zbig">${num(r2(zT - zP))}<small>${CUR[zc] || zc}</small></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(zpp)} بالمئة"><i class="p" style="width:${zpp}%"></i><i class="s" style="width:${zsp}%"></i></div><div class="zsub"><span>مدفوع <b>${money(zP, zc)}</b></span><span>من <b>${money(zT, zc)}</b></span></div>${zOther ? `<div class="zsub"><span>وبعملة ثانية: <b>${zOther}</b></span></div>` : ''}</section>`;
+  const zhero = `<section class="zhero"><span class="zl">المتبقي للمصانع</span><div class="zbig">${num(r2(zT - zP))}<small>${CUR[zc] || zc}</small></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(zpp)} بالمئة"><i class="p" style="width:${zpp}%"></i><i class="s" style="width:${zsp}%"></i></div><div class="zsub"><span>مدفوع <b>${money(zP, zc)}</b></span><span>من <b>${money(zT, zc)}</b></span>${zT ? `<span>نسبة المدفوع <b>${paidPct(zP, zT)}%</b></span>` : ''}</div>${zOther ? `<div class="zsub"><span>وبعملة ثانية: <b>${zOther}</b></span></div>` : ''}</section>`;
   if (PHONE.matches) return welcome + phoneHome({ alerts, lateP, late, ready, zT, zP, zc, zOther });
   return `${nudge}<div class="dash">
   <div class="d-hero">${zhero}</div>
@@ -637,7 +637,7 @@ function phoneHome(d) {
     rem = r2(d.zT - d.zP),
     pp = d.zT ? Math.min(100, (d.zP / d.zT) * 100) : 0;
   const shown = rows.slice(0, 6);
-  return `<section class="zhero ph-hero"><div class="ph-two"><div><span class="zl">${bc < 0 ? (S.carriers.length > 1 ? 'انت مطلوب لشركات الشحن' : 'انت مطلوب للشركة') : S.carriers.length > 1 ? 'رصيدك عند شركات الشحن' : 'رصيدك عند الشركة'}</span><b class="${bc < 0 ? 'neg' : 'pos'}">${money(Math.abs(bc), 'CNY')}</b><small>${S.carriers.length ? (bc < 0 ? 'عليك لهم' : 'لك عندهم') : 'ما مضاف شركة شحن'}${bOther.length ? ' · ' + bOther.map(k => (bal[k] < 0 ? 'عليك ' : 'لك ') + money(Math.abs(bal[k]), k)).join(' · ') : ''}</small></div><i class="ph-sep"></i><div><span class="zl">المتبقي للمصانع</span><b>${money(rem, d.zc)}</b><small>من ${money(d.zT, d.zc)}${d.zOther ? ' · ' + d.zOther : ''}</small></div></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(pp)} بالمئة"><i class="p" style="width:${pp}%"></i></div></section>
+  return `<section class="zhero ph-hero"><div class="ph-two"><div><span class="zl">${bc < 0 ? (S.carriers.length > 1 ? 'انت مطلوب لشركات الشحن' : 'انت مطلوب للشركة') : S.carriers.length > 1 ? 'رصيدك عند شركات الشحن' : 'رصيدك عند الشركة'}</span><b class="${bc < 0 ? 'neg' : 'pos'}">${money(Math.abs(bc), 'CNY')}</b><small>${S.carriers.length ? (bc < 0 ? 'عليك لهم' : 'لك عندهم') : 'ما مضاف شركة شحن'}${bOther.length ? ' · ' + bOther.map(k => (bal[k] < 0 ? 'عليك ' : 'لك ') + money(Math.abs(bal[k]), k)).join(' · ') : ''}</small></div><i class="ph-sep"></i><div><span class="zl">المتبقي للمصانع</span><b>${money(rem, d.zc)}</b><small>من ${money(d.zT, d.zc)}${d.zOther ? ' · ' + d.zOther : ''}</small></div></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(pp)} بالمئة"><i class="p" style="width:${pp}%"></i></div>${d.zT ? `<div class="ph-pct"><span>مدفوع للمصانع</span><span class="v">${paidPct(d.zP, d.zT)}%</span></div>` : ''}</section>
   ${CANEDIT ? WACTS() : ''}
   <div class="card ph-att"><h3>يحتاج انتباهك ${rows.length ? pill('bad', rows.length) : ''}</h3>${
     shown

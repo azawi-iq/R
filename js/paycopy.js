@@ -80,3 +80,9 @@ function noFirstAlerts(alerts) {
       });
   });
 }
+
+/* paid share of factory totals for the home bar: never shows 100% before everything is paid */
+const paidPct = (paid, total) => {
+  const x = total > 0 ? (paid / total) * 100 : 0;
+  return x >= 100 ? 100 : Math.max(0, Math.floor(x));
+};

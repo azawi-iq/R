@@ -41,13 +41,21 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  await p.evaluate(()=>go('home'));await p.waitForTimeout(250);const h=await p.textContent('#view');
  ok(h.includes('ZA 137')&&h.includes('بدون دفعة أولى')&&!h.includes('ZA 138 بدون'),'home alert only after 3 days');
  await p.screenshot({path:OS.tmpdir()+'/pc_home.png'});
+ ok(await p.evaluate(()=>{const e=document.querySelector('.ph-pct');return !!e&&e.textContent.includes('مدفوع للمصانع')&&e.textContent.includes('61%')}),'phone home shows paid 61%');
+ ok(await p.evaluate(()=>paidPct(99.6,100)===99&&paidPct(100,100)===100&&paidPct(0,0)===0),'never 100% before fully paid');
+ await p.evaluate(()=>{document.documentElement.setAttribute('data-ui','light')});await p.waitForTimeout(150);await p.screenshot({path:OS.tmpdir()+'/pc_home_light.png'});
+
+ await p.evaluate(()=>{document.documentElement.removeAttribute('data-ui');go('companies')});await p.waitForTimeout(250);
+ ok((await p.textContent('#view')).includes('الصافي بعد تسديد المصانعتحتاج ترسل ¥8,000'),'accounts net: need to send 8,000');
+ ok(await p.evaluate(()=>(x=>x.replace(/<[^>]+>/g,''))(netStat({w:{CNY:220247},r:{CNY:323096}})).includes('تحتاج ترسل ¥102,849')&&(x=>x.replace(/<[^>]+>/g,''))(netStat({w:{CNY:500},r:{CNY:200}})).includes('يزيد لك ¥300')),'net math both ways');
+ await p.screenshot({path:OS.tmpdir()+'/pc_accounts.png'});
  ok(await p.evaluate(b=>JSON.stringify([S.orders,S.payments])===b,before),'no data changed');
  ok(errs.length===0,'js errors '+errs.join('|'));
  // laptop
  ({p,ctx,errs}=await page(b,'admin',JSON.stringify({docs}),{width:1280,height:800}));
  await p.evaluate(()=>{ACTIVE='yiwu';try{switchCompany&&switchCompany('yiwu')}catch(e){};go('orders')});await p.waitForTimeout(300);
  ok((await p.textContent('#view')).includes('بدون دفعة أولى'),'laptop card badge');await p.screenshot({path:OS.tmpdir()+'/pc_list_laptop.png'});
- await p.evaluate(()=>go('home'));await p.waitForTimeout(250);ok((await p.textContent('#view')).includes('الطلب ZA 137 بدون دفعة أولى'),'laptop home alert');
+ await p.evaluate(()=>go('home'));await p.waitForTimeout(250);ok((await p.textContent('#view')).includes('الطلب ZA 137 بدون دفعة أولى'),'laptop home alert');ok((await p.textContent('#view')).includes('نسبة المدفوع 61%'),'laptop home shows paid %');await p.screenshot({path:OS.tmpdir()+'/pc_home_laptop.png'});
  ok(errs.length===0,'laptop js errors '+errs.join('|'));
  // staff (Chinese)
  ({p,ctx,errs}=await page(b,'staff',JSON.stringify({docs})));await p.evaluate(()=>go('orders'));await p.waitForTimeout(600);

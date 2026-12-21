@@ -270,6 +270,19 @@ function acctSummary(id) {
     };
   });
 }
+/* net = balance at the shipping company − what is still owed to factories (display only, per currency) */
+function netStat(a) {
+  const cs = [...new Set([...Object.keys(a.w), ...Object.keys(a.r)])].filter(
+    c => Math.abs(a.w[c] || 0) > 0.001 || Math.abs(a.r[c] || 0) > 0.001
+  );
+  if (!cs.length) return '';
+  const parts = cs.map(c => {
+    const n = r2((a.w[c] || 0) - (a.r[c] || 0));
+    if (Math.abs(n) < 0.005) return `<span class="net-z">${money(0, c)}</span>`;
+    return n > 0 ? `<span class="pos">يزيد لك ${money(n, c)}</span>` : `<span class="neg">تحتاج ترسل ${money(-n, c)}</span>`;
+  });
+  return `<div class="acct-net"><small>الصافي بعد تسديد المصانع</small><b>${parts.join(' · ')}</b><small>الرصيد − المتبقي للمصانع</small></div>`;
+}
 /* Accounts page: only the account picked at the top (كوانزو / ايو) + its money transfers to the shipping company */
 let ACCT_M = '';
 /* months as numbers (11/2026), quicker to read than names */
@@ -279,7 +292,7 @@ function companiesView() {
   if (!c) return empty('ماكو حساب', '');
   const a = acctSummary(c.id);
   const head = `<div class="card acct-hero"><div class="acct-top"><div><h3 style="margin:0">حساب ${esc(c.name)}</h3><small style="color:var(--mute)">${esc(a.car || 'ما مضاف شركة شحن')}</small></div><div class="bar"><button class="btn ghost sm" data-act="edit-company" data-id="${esc(c.id)}">${ico('edit', 14)} تعديل الاسم</button>${ADMIN ? `<button class="btn ghost sm" data-act="new-company">${ico('plus', 14)} حساب جديد</button>` : ''}</div></div>
-   <div class="acct-stats"><div><small>رصيدك عندهم</small><b>${balLine(a.w)}</b></div><div><small>المتبقي للمصانع</small><b>${multi(a.r)}</b></div><div><small>طلبات مفتوحة</small><b>${a.open}</b></div></div></div>`;
+   <div class="acct-stats"><div><small>رصيدك عندهم</small><b>${balLine(a.w)}</b></div><div><small>المتبقي للمصانع</small><b>${multi(a.r)}</b></div><div><small>طلبات مفتوحة</small><b>${a.open}</b></div>${netStat(a)}</div></div>`;
   return head + transfersView();
 }
 function transfersView() {
