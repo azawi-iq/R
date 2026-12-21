@@ -25,7 +25,7 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  let {p,ctx,errs}=await page(b,'admin',JSON.stringify({docs}));
  await p.evaluate(()=>{ACTIVE='yiwu';try{switchCompany&&switchCompany('yiwu')}catch(e){}});
  const before=await p.evaluate(()=>JSON.stringify([S.orders,S.payments]));
- ok(await p.evaluate(()=>document.title==='AZAWI'&&!!document.querySelector('link[rel=apple-touch-icon][href="icons/apple-touch-icon.png"]')),'title AZAWI + home-screen icon');
+ ok(await p.evaluate(()=>document.title==='AZAWI R'&&!!document.querySelector('link[rel=apple-touch-icon][href="icons/apple-touch-icon.png"]')),'title AZAWI R + home-screen icon');
  const t1=await p.evaluate(()=>{const o=byId('orders','o1');return payPlan(o).map(x=>payCopyText(o,x))});
  ok(t1[0]==='Zohair no.136\nFirst payment 1,000¥\n11/19','first payment text: '+JSON.stringify(t1[0]));
  ok(t1[1]==='Zohair no.136\nLast payment 11,709¥\n24 carton\n12/14','last payment text: '+JSON.stringify(t1[1]));
