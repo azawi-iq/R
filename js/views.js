@@ -66,7 +66,7 @@ function openOrder(id) {
           `<li><div class="t"><b>${esc(s.ref)}</b><small>${esc((byId('carriers', s.carrierId) || {}).name || '—')} · وصول ${fmtD(s.eta)}</small></div><div class="r">${pill(SHIP_K[s.status], shipName(s.status))} <button class="icon" data-act="edit-shipment" data-id="${s.id}" aria-label="تعديل">${ico('edit', 16)}</button></div></li>`
       )
       .join('');
-    return `<div class="bar">${pill(STAGE_K[o.stage], stageName(o.stage))}${i.timing ? pill(i.timing.k, 'التجهيز: ' + i.timing.t) : ''}${i.recv ? pill(i.recv.k, 'الاستلام: ' + i.recv.t) : ''}${pill(i.pay[0], 'الدفع: ' + i.pay[1])}<span style="color:var(--mute)">${esc(factoryName(o.factoryId))} · ${fmtD(o.orderDate)}</span></div>
+    return `<div class="bar">${pill(STAGE_K[o.stage], stageName(o.stage))}${i.timing ? pill(i.timing.k, 'التجهيز: ' + i.timing.t) : ''}${i.recv ? pill(i.recv.k, 'الاستلام: ' + i.recv.t) : ''}${noFirstBadge(o) || pill(i.pay[0], 'الدفع: ' + i.pay[1])}<span style="color:var(--mute)">${esc(factoryName(o.factoryId))} · ${fmtD(o.orderDate)}</span></div>
     ${orderHead(o, i)}
     ${items ? `<div class="scroll"><table class="tbl"><thead><tr><th>المنتج</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>${items}</tbody></table></div>` : ''}
     <div><h3 style="margin-bottom:6px">الدفعات <span class="acts"><button class="btn ghost sm" data-act="sched-pay" data-order="${id}">${ico('clock', 14)} موعد دفعة</button><button class="btn sm" data-act="pay-order" data-order="${id}">${ico('plus', 14)} دفع الآن</button></span></h3><ul class="list">${pays || '<li style="color:var(--mute)">لا توجد دفعات مسجّلة</li>'}</ul></div>
