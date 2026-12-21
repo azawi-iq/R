@@ -86,3 +86,10 @@ const paidPct = (paid, total) => {
   const x = total > 0 ? (paid / total) * 100 : 0;
   return x >= 100 ? 100 : Math.max(0, Math.floor(x));
 };
+
+/* tags under a phone order row: «بدون دفعة أولى» while nothing is paid (goes away by itself once paid)
+   and «جاهز للشحن» while the order is ready, so both show from the list without opening the order */
+function orderTags(o) {
+  const t = noFirstBadge(o) + (o.stage === 'ready' ? pill('warn', 'جاهز للشحن') : '');
+  return t ? `<span class="ph-tags">${t}</span>` : '';
+}

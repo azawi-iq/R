@@ -201,3 +201,6 @@ html[data-ui='light'] .oh-p { background: #e8eaee; }
 .ph-pct .net { font-weight: 700; font-size: 13.5px; text-align: center; flex: 1; padding: 0 8px; }
 .ph-pct .net .pos { color: var(--ok); }
 .ph-pct .net .neg { color: var(--bad); }
+
+/* tags under a phone order row (no first payment / ready to ship) */
+.ph-row .ph-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

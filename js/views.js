@@ -470,7 +470,7 @@ function dashboard() {
     .forEach(r =>
       alerts.push({
         k: 'warn',
-        t: `الطلب ${r.o.ref} جاهز للشحن ولم تُسجَّل له شحنة`,
+        t: `الطلب ${r.o.ref} جاهز للشحن. إذا انشحن افتحه ودوس «تحديد كمشحون»`,
         s: factoryName(r.o.factoryId),
         act: 'open-order',
         id: r.o.id
@@ -621,7 +621,7 @@ function phoneHome(d) {
   d.late.forEach(r => rows.push({ k: 'bad', t: refH(r.o.ref) + ' متأخر بالتجهيز', s: esc(factoryName(r.o.factoryId)) + ' · ' + esc(dueText(r.o.prepDate)), b: 'افتح', act: 'open-order', id: r.o.id }));
   d.ready
     .filter(r => !S.shipments.some(x => x.orderId === r.o.id))
-    .forEach(r => rows.push({ k: 'warn', t: refH(r.o.ref) + ' جاهز، ما مسجل شحنة', s: esc(factoryName(r.o.factoryId)), b: 'شحنة', act: 'new-shipment', order: r.o.id }));
+    .forEach(r => rows.push({ k: 'warn', t: refH(r.o.ref) + ' جاهز للشحن', s: esc(factoryName(r.o.factoryId)) + ' · إذا انشحن دوس «انشحن»', b: 'انشحن ✓', act: 'next-stage', id: r.o.id }));
   S.payments
     .filter(p => !p.paid && p.dueDate && diffDays(p.dueDate) >= 0 && diffDays(p.dueDate) <= 3)
     .forEach(p => {
@@ -659,7 +659,7 @@ function phoneOrders(rows) {
         lt = r.i.timing && r.i.timing.k === 'bad',
         k = lt || r.i.pay[0] === 'bad' ? 'bad' : done && r.o.stage === 'received' ? 'ok' : STAGE_K[r.o.stage];
       const st = lt ? r.i.timing.t : r.i.pay[0] === 'bad' ? 'دفعة متأخرة' : stageName(r.o.stage);
-      return `<button type="button" class="ph-row" data-act="open-order" data-id="${r.o.id}"><span class="dot ${k}"></span><div class="t"><b>${refH(r.o.ref)} · ${esc(factoryName(r.o.factoryId))}</b><small>${fmtD(r.o.orderDate)} · ${esc(st)}${(r.o.files || []).length ? ' · 📎' : ''}</small>${noFirstBadge(r.o)}</div><span class="am ${done ? 'ok' : lt || r.i.pay[0] === 'bad' ? 'bad' : ''}">${!t ? '—' : done ? '✓ مدفوع' : money(r.i.remaining, r.o.currency)}</span></button>`;
+      return `<button type="button" class="ph-row" data-act="open-order" data-id="${r.o.id}"><span class="dot ${k}"></span><div class="t"><b>${refH(r.o.ref)} · ${esc(factoryName(r.o.factoryId))}</b><small>${fmtD(r.o.orderDate)} · ${esc(st)}${(r.o.files || []).length ? ' · 📎' : ''}</small>${orderTags(r.o)}</div><span class="am ${done ? 'ok' : lt || r.i.pay[0] === 'bad' ? 'bad' : ''}">${!t ? '—' : done ? '✓ مدفوع' : money(r.i.remaining, r.o.currency)}</span></button>`;
     })
     .join('')}</div>`;
 }

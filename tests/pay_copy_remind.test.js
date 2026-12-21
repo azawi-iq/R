@@ -20,7 +20,7 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  {col:'payments',id:'p1',data:{orderId:'o1',amount:1000,paid:true,paidDate:'2026-11-19',dueDate:'2026-11-19',companyId:co,createdAt:1}},
  {col:'payments',id:'p2',data:{orderId:'o1',amount:11709,paid:true,paidDate:'2026-12-14',dueDate:'2026-12-14',companyId:co,createdAt:2}},
  {col:'orders',id:'o2',data:{ref:'ZA 137',factoryId:'fz',total:5000,currency:'CNY',orderDate:ago(5),stage:'production',companyId:co,createdAt:2}},
- {col:'orders',id:'o3',data:{ref:'ZA 138',factoryId:'fz',total:3000,currency:'CNY',orderDate:ago(1),stage:'production',companyId:co,createdAt:3}}];
+ {col:'orders',id:'o3',data:{ref:'ZA 138',factoryId:'fz',total:3000,currency:'CNY',orderDate:ago(1),stage:'ready',companyId:co,createdAt:3}}];
 (async()=>{const b=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox']});
  let {p,ctx,errs}=await page(b,'admin',JSON.stringify({docs}));
  await p.evaluate(()=>{ACTIVE='yiwu';try{switchCompany&&switchCompany('yiwu')}catch(e){}});
@@ -39,10 +39,12 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  const lt=await p.textContent('#view');
  ok(lt.includes('بدون دفعة أولى · 5 أيام')&&lt.includes('بدون دفعة أولى · يوم'),'badge with days on unpaid orders');
  ok(await p.evaluate(()=>noFirstPay(byId('orders','o1'))===null),'no badge on paid order');
- await p.screenshot({path:OS.tmpdir()+'/pc_list.png'});
+ ok(await p.evaluate(()=>{const r=[...document.querySelectorAll('.ph-row')];const g=x=>r.find(e=>e.textContent.includes(x));return g('ZA 136').textContent.includes('جاهز للشحن')&&!g('ZA 136').textContent.includes('بدون دفعة')&&g('ZA 137').textContent.includes('بدون دفعة أولى')}),'paid+ready order shows only «جاهز للشحن», unpaid shows badge');
+ await p.screenshot({path:OS.tmpdir()+'/pc_list.png'});await p.evaluate(()=>document.documentElement.setAttribute('data-ui','light'));await p.waitForTimeout(150);await p.screenshot({path:OS.tmpdir()+'/pc_list_light.png'});await p.evaluate(()=>document.documentElement.removeAttribute('data-ui'));
  await p.evaluate(()=>go('home'));await p.waitForTimeout(250);const h=await p.textContent('#view');
  ok(h.includes('ZA 137')&&h.includes('بدون دفعة أولى')&&!h.includes('ZA 138 بدون'),'home alert only after 3 days');
  await p.screenshot({path:OS.tmpdir()+'/pc_home.png'});
+ ok(await p.locator('.ph-att [data-act=next-stage][data-id=o1]').count()===1&&!(await p.textContent('#view')).includes('ما مسجل شحنة'),'ready alert offers «انشحن»');
  ok(await p.evaluate(()=>{const e=document.querySelector('.ph-pct');return !!e&&e.textContent.includes('مدفوع للمصانع')&&e.textContent.includes('61%')&&e.textContent.includes('تحتاج ترسل ¥8,000')}),'phone home shows paid 61%');
  ok(await p.evaluate(()=>paidPct(99.6,100)===99&&paidPct(100,100)===100&&paidPct(0,0)===0),'never 100% before fully paid');
  await p.evaluate(()=>{document.documentElement.setAttribute('data-ui','light')});await p.waitForTimeout(150);await p.screenshot({path:OS.tmpdir()+'/pc_home_light.png'});
@@ -52,6 +54,8 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  ok(await p.evaluate(()=>(x=>x.replace(/<[^>]+>/g,''))(netParts({w:{CNY:220247},r:{CNY:323096}})).includes('تحتاج ترسل ¥102,849')&&(x=>x.replace(/<[^>]+>/g,''))(netParts({w:{CNY:500},r:{CNY:200}})).includes('يزيد لك ¥300')),'net math both ways');
  await p.screenshot({path:OS.tmpdir()+'/pc_accounts.png'});
  ok(await p.evaluate(b=>JSON.stringify([S.orders,S.payments])===b,before),'no data changed');
+ await p.evaluate(()=>go('home'));await p.waitForTimeout(200);await p.click('.ph-att [data-act=next-stage][data-id=o1]');await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>{const o=byId('orders','o1');return o.stage==='shipped'&&!!o.shippedAt&&o.total===12709}),'«انشحن» moves the order to shipped (money untouched)');
  ok(errs.length===0,'js errors '+errs.join('|'));
  // laptop
  ({p,ctx,errs}=await page(b,'admin',JSON.stringify({docs}),{width:1280,height:800}));
