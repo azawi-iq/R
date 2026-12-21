@@ -1,6 +1,6 @@
 /* «نسخ» on each payment (order page): ready English text to send to the shipping company / factory.
    Display only — never changes data or money. Example:
-        ZA no.136          (first line by account: كوانزو → "Rasool no.N", ايو → "ZA no.N", N = the order number)
+        Zohair no.136          (first line by account: كوانزو → "Rasool no.N", ايو → "Zohair no.N", N = the order number)
         Last payment 11,709¥
         24 carton
         12/14            (paid date, or due date if not paid yet; month/day)
@@ -16,7 +16,7 @@ const orderNum = ref => {
   return m ? m[1] : '';
 };
 /* first line per account (edit here to change it) */
-const COPY_HEAD = { main: n => 'Rasool no.' + n, yiwu: n => 'ZA no.' + n };
+const COPY_HEAD = { main: n => 'Rasool no.' + n, yiwu: n => 'Zohair no.' + n };
 function copyHead(o) {
   const n = orderNum(o.ref),
     f = COPY_HEAD[o.companyId || 'main'];

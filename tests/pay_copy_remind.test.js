@@ -26,9 +26,9 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  await p.evaluate(()=>{ACTIVE='yiwu';try{switchCompany&&switchCompany('yiwu')}catch(e){}});
  const before=await p.evaluate(()=>JSON.stringify([S.orders,S.payments]));
  const t1=await p.evaluate(()=>{const o=byId('orders','o1');return payPlan(o).map(x=>payCopyText(o,x))});
- ok(t1[0]==='ZA no.136\nFirst payment 1,000¥\n11/19','first payment text: '+JSON.stringify(t1[0]));
- ok(t1[1]==='ZA no.136\nLast payment 11,709¥\n24 carton\n12/14','last payment text: '+JSON.stringify(t1[1]));
- ok(await p.evaluate(()=>{const o={ref:'rasool no.115',companyId:'main',factoryId:'fz',currency:'CNY'};return copyHead(o)==='Rasool no.115'&&copyHead({ref:'ZA 136',companyId:'yiwu'})==='ZA no.136'}),'first line: كوانزو Rasool no.N / ايو ZA no.N');
+ ok(t1[0]==='Zohair no.136\nFirst payment 1,000¥\n11/19','first payment text: '+JSON.stringify(t1[0]));
+ ok(t1[1]==='Zohair no.136\nLast payment 11,709¥\n24 carton\n12/14','last payment text: '+JSON.stringify(t1[1]));
+ ok(await p.evaluate(()=>{const o={ref:'rasool no.115',companyId:'main',factoryId:'fz',currency:'CNY'};return copyHead(o)==='Rasool no.115'&&copyHead({ref:'ZA 136',companyId:'yiwu'})==='Zohair no.136'}),'first line: كوانزو Rasool no.N / ايو Zohair no.N');
  await p.evaluate(()=>openOrder('o1'));await p.waitForTimeout(200);
  ok(await p.locator('#mform [data-act=pay-copy]').count()===2,'copy button on each payment');
  ok(!(await p.textContent('#mform')).includes('لا توجد شحنات مرتبطة')&&await p.locator('#mform [data-act=new-shipment]').count()===0,'no shipments section inside the order');
