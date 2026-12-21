@@ -7,7 +7,7 @@ const NOFIRST_DAYS = 3;
 
 /* order with money but no paid payment yet -> number of days since the order date (0 if no date), else null */
 function noFirstPay(o) {
-  if (o.stage === 'received' || !(itemsTotal(o) > 0)) return null;
+  if (o.noDeposit || o.stage === 'received' || !(itemsTotal(o) > 0)) return null; // noDeposit: «ما يحتاج دفعة أولى» (orderbar.js)
   if (S.payments.some(p => p.orderId === o.id && p.paid)) return null;
   return o.orderDate ? Math.max(0, -diffDays(o.orderDate)) : 0;
 }

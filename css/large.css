@@ -204,3 +204,24 @@ html[data-ui='light'] .oh-p { background: #e8eaee; }
 
 /* tags under a phone order row (no first payment / ready to ship) */
 .ph-row .ph-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+/* ===== order page footer (js/orderbar.js) ===== */
+.mf.of { flex-direction: column; align-items: stretch; gap: 10px; }
+.of-row { display: flex; gap: 10px; align-items: stretch; }
+.mf.of .of-row > * { flex: 1 1 0; min-width: 0; }
+.mf.of .of-row:not(.of-main) > * { font-size: 14.5px; white-space: nowrap; gap: 8px; padding-inline: 10px; }
+.of-row .btn { justify-content: center; border-radius: 14px; min-height: 48px; padding: 10px 12px; line-height: 1.25; text-align: center; }
+.of-stage { background: color-mix(in srgb, var(--accent) 12%, var(--glass)); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.mf.of .of-main .of-edit { flex: 1 1 auto; font-size: 16.5px; min-height: 52px; }
+.mf.of .of-main .of-del { flex: 0 0 52px; min-height: 52px; padding: 0; color: var(--bad); }
+.of-tog { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; line-height: 1.25; }
+.of-tog .sw { position: relative; flex: 0 0 auto; width: 36px; height: 22px; border-radius: 22px; background: var(--line); transition: background .2s; }
+.of-tog .sw::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: inset-inline-start .2s; }
+.of-tog.on { border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok) 12%, var(--glass)); }
+.of-tog.on .sw { background: var(--ok); }
+.of-tog.on .sw::after { inset-inline-start: 17px; }
+html[data-ui='light'] .of-tog .sw { background: #d9d4ce; }
+html[data-ui='light'] .of-tog.on .sw { background: #2e9c5a; }
+body.ro .of-tog, body.ro .of-stage, body.ro .of-back { display: none; }
+@media (prefers-reduced-motion: reduce) { .of-tog .sw, .of-tog .sw::after { transition: none; } }

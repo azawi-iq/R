@@ -295,6 +295,9 @@ document.addEventListener('click', e => {
     case 'ctn-add':
       ctnForm(d.order);
       break;
+    case 'no-dep':
+      toggleNoDeposit(id);
+      break;
     case 'pay-copy':
       copyPayment(id);
       break;
