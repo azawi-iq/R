@@ -42,6 +42,10 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  // edit form keeps the flag
  await p.click('[data-act=no-dep]');await p.waitForTimeout(300);await p.click('[data-act=edit-order]');await p.waitForTimeout(250);await p.click('.modal .mf .btn[type=submit]');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>byId('orders','o2').noDeposit===true),'editing the order keeps «ما يحتاج دفعة أولى»');
+ // filter «بدون دفعة أولى»: o2 now has the switch on -> only o3 (unpaid, ready) stays
+ await p.evaluate(()=>{closeModal(true);go('orders')});await p.waitForTimeout(200);await p.selectOption('#s_orders','nofirst');await p.waitForTimeout(200);
+ ok(await p.evaluate(()=>{const t=document.querySelector('#list').textContent;return t.includes('ZA 138')&&!t.includes('ZA 137')&&!t.includes('ZA 136')}),'filter «بدون دفعة أولى» lists only orders still waiting for a first payment');
+ await p.screenshot({path:OS.tmpdir()+'/of_filter.png'});await p.selectOption('#s_orders','');
  // delete asks first
  await p.evaluate(()=>{closeModal(true);openOrder('o3')});await p.waitForTimeout(200);await p.click('.of-main [data-act=del-ask]');await p.waitForTimeout(200);
  ok(await p.evaluate(()=>!!byId('orders','o3'))&&(await p.textContent('#layer')).length>0,'delete asks before deleting');

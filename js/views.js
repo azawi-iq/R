@@ -170,6 +170,7 @@ function ordersList() {
       if (st === 'late' && !(r.i.timing && r.i.timing.k === 'bad')) return false;
       if (st === 'recv' && !(r.i.recv && r.i.recv.k !== 'ok')) return false;
       if (st === 'unpaid' && r.i.remaining <= 0.001) return false;
+      if (st === 'nofirst' && noFirstPay(r.o) === null) return false; // badges.js
       if (['production', 'ready', 'shipped', 'received'].includes(st) && r.o.stage !== st) return false;
       if (q) {
         const hay = (
