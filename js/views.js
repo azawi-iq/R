@@ -56,7 +56,7 @@ function openOrder(id) {
         const p = x.p,
           pw = payWithExtras(p, o.currency);
         return `<li><div class="t"><b>${ordName(x.n)} · ${money(pw.total, o.currency)}${p.label ? ' <small>(' + esc(p.label) + ')</small>' : ''}</b><small>${p.paid ? 'سُدّدت ' + fmtD(p.paidDate) : 'تستحق ' + fmtD(p.dueDate)}${p.method ? ' · ' + esc(p.method) : ''} · يتبقى بعدها ${money(Math.max(x.after, 0), o.currency)}</small>${pw.ex.length ? payChip(p, pw, o.currency) : ''}</div><div class="r">${p.paid ? pill('ok', 'مدفوعة') : pill(dueKind(p.dueDate), dueText(p.dueDate))}
-      ${p.paid ? '' : `<button class="btn sm" data-act="pay-now" data-id="${p.id}">تسديد</button>`}<button class="icon" data-act="edit-payment" data-id="${p.id}" aria-label="تعديل">${ico('edit', 16)}</button></div></li>`;
+      ${p.paid ? '' : `<button class="btn sm" data-act="pay-now" data-id="${p.id}">تسديد</button>`}<button class="icon" data-act="pay-copy" data-id="${p.id}" aria-label="نسخ" title="نسخ">${ico('copy', 16)}</button><button class="icon" data-act="edit-payment" data-id="${p.id}" aria-label="تعديل">${ico('edit', 16)}</button></div></li>`;
       })
       .join('');
     const ships = S.shipments
@@ -203,7 +203,7 @@ function ordersList() {
       const nf = (r.o.files || []).length;
       return `<button type="button" class="ocard${done ? ' done' : ''}" data-act="open-order" data-id="${r.o.id}">
      <div class="oc-h"><div class="oc-t"><b>${esc(r.o.ref || 'بدون رقم')}</b><small>${esc(factoryName(r.o.factoryId))} · ${fmtD(r.o.orderDate)}${nf ? ' · 📎 ' + nf : ''}</small></div>${pill(STAGE_K[r.o.stage], stageName(r.o.stage))}</div>
-     <div class="oc-m"><div><small>${done ? 'مدفوع بالكامل' : t ? 'المتبقي للمصنع' : 'بدون مبلغ'}</small><b class="${done ? 'ok' : ''}">${t ? money(done ? t : r.i.remaining, r.o.currency) : '—'}</b></div>${pill(r.i.pay[0], r.i.pay[1])}</div>
+     <div class="oc-m"><div><small>${done ? 'مدفوع بالكامل' : t ? 'المتبقي للمصنع' : 'بدون مبلغ'}</small><b class="${done ? 'ok' : ''}">${t ? money(done ? t : r.i.remaining, r.o.currency) : '—'}</b></div>${noFirstBadge(r.o) || pill(r.i.pay[0], r.i.pay[1])}</div>
      <div class="zbar oc-bar" role="img" aria-label="مدفوع ${Math.round(pp)} بالمئة"><i class="p" style="width:${pp}%"></i><i class="s" style="width:${ps}%"></i></div>
      <div class="oc-f"><span>الإجمالي <b>${t ? money(t, r.o.currency) : '—'}</b></span><span>مدفوع <b>${money(r.i.paid, r.o.currency)}</b></span>${r.i.scheduled ? `<span>مجدول <b>${money(r.i.scheduled, r.o.currency)}</b></span>` : ''}${r.o.prepDate && r.o.stage === 'production' ? `<span>التجهيز ${r.i.timing && r.i.timing.k !== 'ok' ? pill(r.i.timing.k, r.i.timing.t) : '<b>' + fmtD(r.o.prepDate) + '</b>'}</span>` : ''}</div>
     </button>`;
@@ -381,6 +381,7 @@ function dashboard() {
   const carrTotal = {};
   Object.values(carrBal).forEach(b => Object.keys(b).forEach(c => addTo(carrTotal, c, b[c])));
   const alerts = [];
+  noFirstAlerts(alerts);
   late.forEach(r =>
     alerts.push({
       k: 'bad',
@@ -656,7 +657,7 @@ function phoneOrders(rows) {
         lt = r.i.timing && r.i.timing.k === 'bad',
         k = lt || r.i.pay[0] === 'bad' ? 'bad' : done && r.o.stage === 'received' ? 'ok' : STAGE_K[r.o.stage];
       const st = lt ? r.i.timing.t : r.i.pay[0] === 'bad' ? 'دفعة متأخرة' : stageName(r.o.stage);
-      return `<button type="button" class="ph-row" data-act="open-order" data-id="${r.o.id}"><span class="dot ${k}"></span><div class="t"><b>${refH(r.o.ref)} · ${esc(factoryName(r.o.factoryId))}</b><small>${fmtD(r.o.orderDate)} · ${esc(st)}${(r.o.files || []).length ? ' · 📎' : ''}</small></div><span class="am ${done ? 'ok' : lt || r.i.pay[0] === 'bad' ? 'bad' : ''}">${!t ? '—' : done ? '✓ مدفوع' : money(r.i.remaining, r.o.currency)}</span></button>`;
+      return `<button type="button" class="ph-row" data-act="open-order" data-id="${r.o.id}"><span class="dot ${k}"></span><div class="t"><b>${refH(r.o.ref)} · ${esc(factoryName(r.o.factoryId))}</b><small>${fmtD(r.o.orderDate)} · ${esc(st)}${(r.o.files || []).length ? ' · 📎' : ''}</small>${noFirstBadge(r.o)}</div><span class="am ${done ? 'ok' : lt || r.i.pay[0] === 'bad' ? 'bad' : ''}">${!t ? '—' : done ? '✓ مدفوع' : money(r.i.remaining, r.o.currency)}</span></button>`;
     })
     .join('')}</div>`;
 }

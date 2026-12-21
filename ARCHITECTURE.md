@@ -20,6 +20,7 @@ js/                     classic scripts sharing globals — ORDER MATTERS (see i
   wallet.js             shipping-company wallet: send money, pay factory, fees, statement, pending transfers
   accounts.js           accounts (Guangzhou `main` / Yiwu `yiwu`), switching, balances
   logic.js              business rules: order remaining, payment status, timing
+  paycopy.js            display only: «نسخ» English text per payment, «بدون دفعة أولى» badge + home alert (NOFIRST_DAYS)
   forms.js              modal + forms: order, payment, shipment, factory, carrier
   pickers.js            form controls added after a form opens: factory search sheet, dd/mm/yyyy dates, currency sign
   shipped.js            shipped orders on the shipments page (بالطريق/وصلت), shippedAt/receivedAt dates, undo a wrong stage
