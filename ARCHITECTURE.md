@@ -20,7 +20,8 @@ js/                     classic scripts sharing globals — ORDER MATTERS (see i
   wallet.js             shipping-company wallet: send money, pay factory, fees, statement, pending transfers
   accounts.js           accounts (Guangzhou `main` / Yiwu `yiwu`), switching, balances
   logic.js              business rules: order remaining, payment status, timing
-  paycopy.js            display only: «نسخ» English text per payment, «بدون دفعة أولى» badge + home alert (NOFIRST_DAYS), paid % under the home bar
+  paycopy.js            «نسخ» on each payment: English text for the shipping company (display only)
+  badges.js             «بدون دفعة أولى» / «جاهز للشحن» tags, home alert after NOFIRST_DAYS, paid % (display only)
   forms.js              modal + forms: order, payment, shipment, factory, carrier
   pickers.js            form controls added after a form opens: factory search sheet, dd/mm/yyyy dates, currency sign
   shipped.js            shipped orders on the shipments page (بالطريق/وصلت), shippedAt/receivedAt dates, undo a wrong stage
@@ -28,7 +29,8 @@ js/                     classic scripts sharing globals — ORDER MATTERS (see i
   export.js             Excel export, JSON backup/restore, demo data
   shell.js              navigation, render loop, all click/keyboard actions (data-act="…")
   users.js              users & roles page (admin)
-  db.js                 Supabase adapter: paging, realtime, refresh on wake/online
+  db.js                 Supabase adapter: paging, realtime, refresh on wake/online; redraws only on real changes,
+                        never lets an older echo/refresh undo a fresh save (tests/db_sync_guard.test.js)
   i18n-zh-dict.js       Chinese wording (ZH_DICT words, ZH_PATTERNS whole sentences)  ← edit wording here
   i18n.js               language engine: Chinese screen + translation of typed text
   auth.js               PIN login, remember device, profile/role/company, startApp()
