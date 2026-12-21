@@ -197,8 +197,7 @@ html[data-ui='light'] .oh-p { background: #e8eaee; }
 .ph-pct { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--mute); }
 .ph-pct .v { font-weight: 700; font-size: 15px; color: inherit; }
 
-/* net line on the accounts page (balance − remaining to factories) */
-.acct-stats > .acct-net { grid-column: 1 / -1; }
-.acct-net .pos { color: var(--ok, #3fbf7f); }
-.acct-net .neg { color: var(--bad, #e0564b); }
-.acct-net small + b + small { margin-top: 2px; font-size: 11.5px; }
+/* net (balance − remaining to factories) in the middle of the line under the phone home bar */
+.ph-pct .net { font-weight: 700; font-size: 13.5px; text-align: center; flex: 1; padding: 0 8px; }
+.ph-pct .net .pos { color: var(--ok); }
+.ph-pct .net .neg { color: var(--bad); }

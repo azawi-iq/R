@@ -30,8 +30,10 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  ok(t1[1]==='Zohair no.136\nLast payment 11,709¥\n24 carton\n12/14','last payment text: '+JSON.stringify(t1[1]));
  await p.evaluate(()=>openOrder('o1'));await p.waitForTimeout(200);
  ok(await p.locator('#mform [data-act=pay-copy]').count()===2,'copy button on each payment');
+ ok(!(await p.textContent('#mform')).includes('لا توجد شحنات مرتبطة')&&await p.locator('#mform [data-act=new-shipment]').count()===0,'no shipments section inside the order');
  await p.locator('#mform [data-act=pay-copy]').nth(1).click();await p.waitForTimeout(200);
  ok((await p.evaluate(()=>navigator.clipboard.readText()))===t1[1],'button copies the text');
+ await p.evaluate(()=>document.documentElement.setAttribute('data-ui','light'));await p.evaluate(()=>{const h=[...document.querySelectorAll('#mform h3')].find(x=>x.textContent.includes('الدفعات'));h&&h.scrollIntoView({block:'start'})});await p.waitForTimeout(200);await p.screenshot({path:OS.tmpdir()+'/pc_order_light.png'});await p.evaluate(()=>document.documentElement.removeAttribute('data-ui'));
  await p.screenshot({path:OS.tmpdir()+'/pc_order.png'});
  await p.evaluate(()=>{closeModal(true);go('orders')});await p.waitForTimeout(250);
  const lt=await p.textContent('#view');
@@ -41,13 +43,13 @@ const docs=[{col:'companies',id:'main',data:{name:'كوانزو',createdAt:1}},{
  await p.evaluate(()=>go('home'));await p.waitForTimeout(250);const h=await p.textContent('#view');
  ok(h.includes('ZA 137')&&h.includes('بدون دفعة أولى')&&!h.includes('ZA 138 بدون'),'home alert only after 3 days');
  await p.screenshot({path:OS.tmpdir()+'/pc_home.png'});
- ok(await p.evaluate(()=>{const e=document.querySelector('.ph-pct');return !!e&&e.textContent.includes('مدفوع للمصانع')&&e.textContent.includes('61%')}),'phone home shows paid 61%');
+ ok(await p.evaluate(()=>{const e=document.querySelector('.ph-pct');return !!e&&e.textContent.includes('مدفوع للمصانع')&&e.textContent.includes('61%')&&e.textContent.includes('تحتاج ترسل ¥8,000')}),'phone home shows paid 61%');
  ok(await p.evaluate(()=>paidPct(99.6,100)===99&&paidPct(100,100)===100&&paidPct(0,0)===0),'never 100% before fully paid');
  await p.evaluate(()=>{document.documentElement.setAttribute('data-ui','light')});await p.waitForTimeout(150);await p.screenshot({path:OS.tmpdir()+'/pc_home_light.png'});
 
  await p.evaluate(()=>{document.documentElement.removeAttribute('data-ui');go('companies')});await p.waitForTimeout(250);
- ok((await p.textContent('#view')).includes('الصافي بعد تسديد المصانعتحتاج ترسل ¥8,000'),'accounts net: need to send 8,000');
- ok(await p.evaluate(()=>(x=>x.replace(/<[^>]+>/g,''))(netStat({w:{CNY:220247},r:{CNY:323096}})).includes('تحتاج ترسل ¥102,849')&&(x=>x.replace(/<[^>]+>/g,''))(netStat({w:{CNY:500},r:{CNY:200}})).includes('يزيد لك ¥300')),'net math both ways');
+ ok(!(await p.textContent('#view')).includes('تحتاج ترسل'),'accounts page unchanged');
+ ok(await p.evaluate(()=>(x=>x.replace(/<[^>]+>/g,''))(netParts({w:{CNY:220247},r:{CNY:323096}})).includes('تحتاج ترسل ¥102,849')&&(x=>x.replace(/<[^>]+>/g,''))(netParts({w:{CNY:500},r:{CNY:200}})).includes('يزيد لك ¥300')),'net math both ways');
  await p.screenshot({path:OS.tmpdir()+'/pc_accounts.png'});
  ok(await p.evaluate(b=>JSON.stringify([S.orders,S.payments])===b,before),'no data changed');
  ok(errs.length===0,'js errors '+errs.join('|'));

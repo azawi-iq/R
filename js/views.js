@@ -56,7 +56,7 @@ function openOrder(id) {
         const p = x.p,
           pw = payWithExtras(p, o.currency);
         return `<li><div class="t"><b>${ordName(x.n)} · ${money(pw.total, o.currency)}${p.label ? ' <small>(' + esc(p.label) + ')</small>' : ''}</b><small>${p.paid ? 'سُدّدت ' + fmtD(p.paidDate) : 'تستحق ' + fmtD(p.dueDate)}${p.method ? ' · ' + esc(p.method) : ''} · يتبقى بعدها ${money(Math.max(x.after, 0), o.currency)}</small>${pw.ex.length ? payChip(p, pw, o.currency) : ''}</div><div class="r">${p.paid ? pill('ok', 'مدفوعة') : pill(dueKind(p.dueDate), dueText(p.dueDate))}
-      ${p.paid ? '' : `<button class="btn sm" data-act="pay-now" data-id="${p.id}">تسديد</button>`}<button class="icon" data-act="pay-copy" data-id="${p.id}" aria-label="نسخ" title="نسخ">${ico('copy', 16)}</button><button class="icon" data-act="edit-payment" data-id="${p.id}" aria-label="تعديل">${ico('edit', 16)}</button></div></li>`;
+      ${p.paid ? '' : `<button class="btn sm" data-act="pay-now" data-id="${p.id}">تسديد</button>`}<button class="btn ghost sm" data-act="pay-copy" data-id="${p.id}">${ico('copy', 14)} نسخ</button><button class="icon" data-act="edit-payment" data-id="${p.id}" aria-label="تعديل">${ico('edit', 16)}</button></div></li>`;
       })
       .join('');
     const ships = S.shipments
@@ -71,7 +71,7 @@ function openOrder(id) {
     ${items ? `<div class="scroll"><table class="tbl"><thead><tr><th>المنتج</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>${items}</tbody></table></div>` : ''}
     <div><h3 style="margin-bottom:6px">الدفعات <span class="acts"><button class="btn ghost sm" data-act="sched-pay" data-order="${id}">${ico('clock', 14)} موعد دفعة</button><button class="btn sm" data-act="pay-order" data-order="${id}">${ico('plus', 14)} دفع الآن</button></span></h3><ul class="list">${pays || '<li style="color:var(--mute)">لا توجد دفعات مسجّلة</li>'}</ul></div>
     ${ctnSection(o)}
-    <div><h3 style="margin-bottom:6px">الشحنات <button class="btn ghost sm" data-act="new-shipment" data-order="${id}">${ico('plus', 14)} شحنة</button></h3><ul class="list">${ships || '<li style="color:var(--mute)">لا توجد شحنات مرتبطة</li>'}</ul></div>
+    ${ORDER_SHIPS ? `<div><h3 style="margin-bottom:6px">الشحنات <button class="btn ghost sm" data-act="new-shipment" data-order="${id}">${ico('plus', 14)} شحنة</button></h3><ul class="list">${ships || '<li style="color:var(--mute)">لا توجد شحنات مرتبطة</li>'}</ul></div>` : ''}
     ${attSection(o)}
     ${o.note ? `<div class="hint">${esc(o.note)}</div>` : ''}
     <div class="mf"><button class="btn ghost" type="button" data-act="del-ask" data-col="orders" data-id="${id}">${ico('trash', 16)} حذف</button>${NEXT[o.stage] ? `<button class="btn ghost" type="button" data-act="next-stage" data-id="${id}">${ico('check', 16)} ${NEXT[o.stage][1]}</button>` : ''}${STAGE_BACK[o.stage] ? `<button class="btn ghost" type="button" data-act="stage-back" data-id="${id}">↩ رجوع: ${stageName(STAGE_BACK[o.stage])}</button>` : ''}<button class="btn" type="button" data-act="edit-order" data-id="${id}">${ico('edit', 16)} تعديل الطلب</button></div>`;
@@ -600,6 +600,8 @@ function dashboard() {
   </div>
   </div>`;
 }
+/* shipments are managed on the shipments page only; the order page no longer shows its own «الشحنات» section */
+const ORDER_SHIPS = false;
 /* ===== Phone (≤700px): simpler home + one-line orders. Laptop keeps the full dashboard. ===== */
 const PHONE = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
 try {
@@ -637,7 +639,7 @@ function phoneHome(d) {
     rem = r2(d.zT - d.zP),
     pp = d.zT ? Math.min(100, (d.zP / d.zT) * 100) : 0;
   const shown = rows.slice(0, 6);
-  return `<section class="zhero ph-hero"><div class="ph-two"><div><span class="zl">${bc < 0 ? (S.carriers.length > 1 ? 'انت مطلوب لشركات الشحن' : 'انت مطلوب للشركة') : S.carriers.length > 1 ? 'رصيدك عند شركات الشحن' : 'رصيدك عند الشركة'}</span><b class="${bc < 0 ? 'neg' : 'pos'}">${money(Math.abs(bc), 'CNY')}</b><small>${S.carriers.length ? (bc < 0 ? 'عليك لهم' : 'لك عندهم') : 'ما مضاف شركة شحن'}${bOther.length ? ' · ' + bOther.map(k => (bal[k] < 0 ? 'عليك ' : 'لك ') + money(Math.abs(bal[k]), k)).join(' · ') : ''}</small></div><i class="ph-sep"></i><div><span class="zl">المتبقي للمصانع</span><b>${money(rem, d.zc)}</b><small>من ${money(d.zT, d.zc)}${d.zOther ? ' · ' + d.zOther : ''}</small></div></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(pp)} بالمئة"><i class="p" style="width:${pp}%"></i></div>${d.zT ? `<div class="ph-pct"><span>مدفوع للمصانع</span><span class="v">${paidPct(d.zP, d.zT)}%</span></div>` : ''}</section>
+  return `<section class="zhero ph-hero"><div class="ph-two"><div><span class="zl">${bc < 0 ? (S.carriers.length > 1 ? 'انت مطلوب لشركات الشحن' : 'انت مطلوب للشركة') : S.carriers.length > 1 ? 'رصيدك عند شركات الشحن' : 'رصيدك عند الشركة'}</span><b class="${bc < 0 ? 'neg' : 'pos'}">${money(Math.abs(bc), 'CNY')}</b><small>${S.carriers.length ? (bc < 0 ? 'عليك لهم' : 'لك عندهم') : 'ما مضاف شركة شحن'}${bOther.length ? ' · ' + bOther.map(k => (bal[k] < 0 ? 'عليك ' : 'لك ') + money(Math.abs(bal[k]), k)).join(' · ') : ''}</small></div><i class="ph-sep"></i><div><span class="zl">المتبقي للمصانع</span><b>${money(rem, d.zc)}</b><small>من ${money(d.zT, d.zc)}${d.zOther ? ' · ' + d.zOther : ''}</small></div></div><div class="zbar" role="img" aria-label="مدفوع ${Math.round(pp)} بالمئة"><i class="p" style="width:${pp}%"></i></div>${d.zT ? `<div class="ph-pct"><span>مدفوع للمصانع</span><span class="net">${netParts(acctSummary(ACTIVE))}</span><span class="v">${paidPct(d.zP, d.zT)}%</span></div>` : ''}</section>
   ${CANEDIT ? WACTS() : ''}
   <div class="card ph-att"><h3>يحتاج انتباهك ${rows.length ? pill('bad', rows.length) : ''}</h3>${
     shown
